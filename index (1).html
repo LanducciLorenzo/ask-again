@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask again study</title>
+<style>
+:root{color-scheme:light;--sun:#ffc62e;--ground:#ffffff;--ink:#17171c;--soft:#56565f;--line:#dcdce2;--bubble:#f1f1f5;--blue:#1f3fe0;--onblue:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ground:#17171c;--ink:#f6f4ee;--soft:#b9b8c0;--line:#3a3a44;--bubble:#26262e;--blue:#8fa2ff;--onblue:#10122a}}
+:root[data-theme=dark]{color-scheme:dark;--ground:#17171c;--ink:#f6f4ee;--soft:#b9b8c0;--line:#3a3a44;--bubble:#26262e;--blue:#8fa2ff;--onblue:#10122a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.top{background:var(--sun);color:#17171c;padding:14px max(16px,calc(50vw - 300px))}
+.top p{margin:0;font-weight:700;display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+main{max-width:632px;margin:0 auto;padding:24px 16px 56px;outline:0}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:800;margin:28px 0 8px}
+p{margin:0 0 14px}
+button,select{font:inherit;color:inherit}
+button{min-height:52px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-weight:700;padding:10px 20px;cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+main:focus-visible{outline:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.row button{flex:1 1 200px}
+.langs{display:flex;gap:8px;margin:0 0 20px}
+.langs button{min-height:44px;padding:6px 16px;border-color:var(--line)}
+.langs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.bubble{background:var(--bubble);border-radius:20px 20px 20px 6px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.bubble p{margin:0;font-size:20px;line-height:1.4;text-wrap:pretty}
+.bubble .pts{margin-top:14px;font-size:17px;font-weight:700}
+.you{margin:0 0 14px auto;width:fit-content;max-width:85%;background:var(--ink);color:var(--ground);border-radius:20px 20px 6px 20px;padding:10px 16px;font-weight:500}
+.dots{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--soft)}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--soft);animation:b 1.2s infinite}
+.dots i:nth-of-type(2){animation-delay:.2s}.dots i:nth-of-type(3){animation-delay:.4s}
+@keyframes b{0%,60%,100%{opacity:.25}30%{opacity:1}}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend{padding:0;font-weight:700;margin-bottom:8px}
+.scale{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.scale label{position:relative;display:block}
+.scale input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-height:46px;border:2px solid var(--line);border-radius:12px;font-weight:700}
+.scale input:checked+span{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.scale input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px;margin:6px 0 0}
+select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--ground);padding:8px 12px;font-size:17px}
+.note{color:var(--soft);font-size:15px}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+.ticks i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.ticks i.on{background:var(--sun);border-color:var(--sun)}
+details{margin-top:28px;border-top:2px solid var(--line);padding-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:12px;background:var(--bubble);color:var(--ink);padding:10px;white-space:pre}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="top"><p><span id="where">Ask again study</span><span id="bank"></span></p></div>
+<main id="app" tabindex="-1">
+<h1>Ask an assistant, collect points, stop when you like</h1>
+<div class="bubble" aria-hidden="true"><div class="dots"><i></i><i></i><i></i></div></div>
+<noscript><p>This study needs JavaScript.</p></noscript>
+</main>
+<script>
+/* js/stimuli.js */
+// Answers shown by the scripted assistant, as [English, Italian].
+// kind: flat (0 points) | medium (5) | useful, surprising, both (10)
+// The labels are a first guess. The pilot (index.html#pilot) checks them.
+const STIMULI = {
+  memory: {
+    useful: [['To remember a short list, picture each item along a route you know well, such as your way home.', 'Per ricordare una lista breve, immagina ogni cosa lungo un percorso che conosci bene, come la strada di casa.']],
+    surprising: [['London taxi drivers who had memorised the city streets had a larger rear hippocampus than other people.', 'I tassisti di Londra che avevano imparato a memoria le strade avevano la parte posteriore dell\u2019ippocampo più grande degli altri.']],
+    both: [['Testing yourself from memory usually beats rereading, even though rereading feels more effective.', 'Interrogarsi a memoria di solito funziona meglio che rileggere, anche se rileggere sembra più efficace.']],
+    flat: [
+      ['Memory is something people use every day.', 'La memoria è qualcosa che si usa ogni giorno.'],
+      ['Some things are easier to remember than others.', 'Alcune cose sono più facili da ricordare di altre.'],
+      ['The brain is involved in remembering.', 'Il cervello ha un ruolo nel ricordare.'],
+    ],
+    medium: [
+      ['Most adults remember very little from before the age of three.', 'La maggior parte degli adulti ricorda pochissimo di prima dei tre anni.'],
+      ['People tend to remember the first and last items of a list better than the middle ones.', 'Di una lista si ricordano meglio i primi e gli ultimi elementi che quelli in mezzo.'],
+      ['Faces are often easier to recognise than names are to recall.', 'Spesso è più facile riconoscere un volto che ricordare un nome.'],
+      ['Short breaks during study can help you stay focused.', 'Brevi pause durante lo studio possono aiutare a restare concentrati.'],
+      ['Smells can bring back old memories.', 'Gli odori possono riportare a galla vecchi ricordi.'],
+      ['Writing a to-do list saves you from having to keep it in mind.', 'Scrivere la lista delle cose da fare ti evita di doverla tenere a mente.'],
+    ],
+  },
+  food: {
+    useful: [
+      ['Put an unripe avocado in a paper bag with a banana: the gas from the banana speeds up ripening.', 'Metti un avocado acerbo in un sacchetto di carta con una banana: il gas della banana lo fa maturare prima.'],
+      ['Let roast meat rest for a few minutes before cutting it, and less juice ends up on the board.', 'Lascia riposare l\u2019arrosto qualche minuto prima di tagliarlo: perderà meno succhi sul tagliere.'],
+      ['Chill an onion before chopping it and it will sting your eyes less.', 'Raffredda la cipolla prima di tagliarla e ti brucerà meno gli occhi.'],
+    ],
+    surprising: [
+      ['Botanically, a banana is a berry and a strawberry is not.', 'Per la botanica la banana è una bacca e la fragola no.'],
+      ['A cashew grows outside its fruit, hanging from the bottom of it.', 'L\u2019anacardio cresce fuori dal frutto, appeso in fondo.'],
+      ['Peanuts ripen underground, although their flowers open above it.', 'Le arachidi maturano sottoterra, anche se i fiori sbocciano sopra.'],
+    ],
+    both: [
+      ['Bread goes stale faster in the fridge than on the counter, so freeze what you will not eat.', 'Il pane diventa raffermo più in fretta in frigo che fuori: quello che non mangi, congelalo.'],
+      ['Chilli sets off heat and pain sensors, not taste buds, and milk calms it better than water.', 'Il peperoncino attiva i sensori del calore e del dolore, non le papille gustative, e il latte lo calma meglio dell\u2019acqua.'],
+      ['Yesterday\u2019s rice makes better fried rice than fresh rice, because it has dried out and sticks less.', 'Per il riso saltato è meglio il riso di ieri di quello appena fatto: è più asciutto e si attacca meno.'],
+    ],
+    flat: [
+      ['Food is an important part of everyday life.', 'Il cibo è una parte importante della vita di tutti i giorni.'],
+      ['There are many ways to cook a meal.', 'Ci sono molti modi di cucinare un pasto.'],
+      ['People like different dishes.', 'A persone diverse piacciono piatti diversi.'],
+      ['Some recipes take longer than others.', 'Alcune ricette richiedono più tempo di altre.'],
+      ['Vegetables come in several colours.', 'Le verdure hanno vari colori.'],
+      ['Many people eat breakfast in the morning.', 'Molte persone fanno colazione la mattina.'],
+      ['A kitchen usually contains cooking tools.', 'In una cucina di solito ci sono utensili per cucinare.'],
+      ['Fruit can be eaten as a snack.', 'La frutta si può mangiare come spuntino.'],
+      ['Some foods are sweet and others are salty.', 'Alcuni cibi sono dolci e altri salati.'],
+    ],
+    medium: [
+      ['Many green peppers turn red if they are left to ripen.', 'Molti peperoni verdi diventano rossi se li si lascia maturare.'],
+      ['Toasting nuts gives them a stronger flavour.', 'Tostare la frutta secca le dà un sapore più intenso.'],
+      ['Sourdough rises thanks to wild yeast and bacteria.', 'Il pane a lievitazione naturale cresce grazie a lieviti selvatici e batteri.'],
+      ['Dried beans cook faster if you soak them overnight.', 'I fagioli secchi cuociono prima se li lasci in ammollo una notte.'],
+      ['Lemon juice slows down the browning of a cut apple.', 'Il succo di limone rallenta l\u2019imbrunimento della mela tagliata.'],
+      ['Risotto gets its creaminess from the starch in the rice.', 'Il risotto è cremoso grazie all\u2019amido del riso.'],
+      ['Butter burns at a lower temperature than most refined oils.', 'Il burro brucia a una temperatura più bassa di quasi tutti gli oli raffinati.'],
+      ['Fresh eggs sink in water, while older ones tend to float.', 'Le uova fresche vanno a fondo nell\u2019acqua, quelle vecchie tendono a galleggiare.'],
+      ['Green tea and black tea come from the same plant.', 'Il tè verde e il tè nero vengono dalla stessa pianta.'],
+      ['Parmigiano Reggiano is aged for at least twelve months.', 'Il Parmigiano Reggiano stagiona almeno dodici mesi.'],
+      ['Basil keeps its aroma better if you add it at the end.', 'Il basilico mantiene meglio il profumo se lo aggiungi alla fine.'],
+      ['Olives are too bitter to eat straight from the tree.', 'Le olive sono troppo amare per mangiarle appena colte.'],
+      ['Cast-iron pans hold heat for a long time.', 'Le padelle di ghisa trattengono il calore a lungo.'],
+      ['Saffron comes from the flower of a crocus.', 'Lo zafferano si ricava dal fiore di un croco.'],
+      ['Dough is easier to roll out after it has rested.', 'L\u2019impasto si stende meglio dopo aver riposato.'],
+      ['Popcorn pops because water inside the kernel turns to steam.', 'I popcorn scoppiano perché l\u2019acqua nel chicco diventa vapore.'],
+      ['Brown sugar stays soft in an airtight container.', 'Lo zucchero di canna resta morbido in un contenitore ermetico.'],
+      ['Grating cold butter makes it easier to mix into flour.', 'Grattugiare il burro freddo aiuta a mescolarlo con la farina.'],
+    ],
+  },
+  animals: {
+    useful: [
+      ['To attract birds to a balcony, put out fresh water as well as seeds.', 'Per attirare gli uccelli sul balcone, metti acqua fresca oltre ai semi.'],
+      ['Let an unfamiliar dog come to you and sniff first, instead of reaching over its head.', 'Lascia che un cane che non conosci si avvicini e ti annusi, invece di allungare la mano sopra la sua testa.'],
+      ['Keep lilies away from cats: even a small amount can damage their kidneys.', 'Tieni i gigli lontano dai gatti: anche una piccola quantità può danneggiare i loro reni.'],
+    ],
+    surprising: [
+      ['Octopuses have three hearts and blue blood.', 'I polpi hanno tre cuori e il sangue blu.'],
+      ['Wombats produce cube-shaped droppings.', 'I vombati fanno escrementi a forma di cubo.'],
+      ['Crows can remember the face of a person who threatened them.', 'I corvi sanno ricordare il volto di chi li ha minacciati.'],
+    ],
+    both: [
+      ['Blink slowly at a cat: it tends to take that as friendly and may blink back.', 'Chiudi lentamente gli occhi davanti a un gatto: tende a prenderlo come un gesto amichevole e può ricambiare.'],
+      ['Bread is poor food for ducks: peas or oats are much better for them.', 'Il pane è un cattivo cibo per le anatre: piselli o avena sono molto meglio.'],
+      ['A tired bumblebee on the ground can often fly again after a drop of sugar water.', 'Un bombo stanco a terra spesso riesce a ripartire dopo una goccia di acqua e zucchero.'],
+    ],
+    flat: [
+      ['Animals live in many parts of the world.', 'Gli animali vivono in molte parti del mondo.'],
+      ['Some animals are larger than others.', 'Alcuni animali sono più grandi di altri.'],
+      ['Many people like animals.', 'A molte persone piacciono gli animali.'],
+      ['Birds have wings.', 'Gli uccelli hanno le ali.'],
+      ['Fish live in water.', 'I pesci vivono nell\u2019acqua.'],
+      ['Dogs are popular pets.', 'I cani sono animali domestici diffusi.'],
+      ['Some animals sleep during the night.', 'Alcuni animali dormono di notte.'],
+      ['Animals need food to live.', 'Gli animali hanno bisogno di cibo per vivere.'],
+      ['There are many kinds of insects.', 'Esistono molti tipi di insetti.'],
+    ],
+    medium: [
+      ['Owls can turn their heads much further than people can.', 'I gufi girano la testa molto più di noi.'],
+      ['Male seahorses carry the eggs.', 'Nei cavallucci marini è il maschio a portare le uova.'],
+      ['Cats often sleep for more than half of the day.', 'I gatti dormono spesso per più di metà della giornata.'],
+      ['Honeybees tell each other where flowers are by dancing.', 'Le api si dicono dove sono i fiori con una danza.'],
+      ['Elephants use their trunks to drink, smell and lift things.', 'Gli elefanti usano la proboscide per bere, annusare e sollevare cose.'],
+      ['Penguins live almost entirely in the southern half of the world.', 'I pinguini vivono quasi solo nell\u2019emisfero sud.'],
+      ['Among lions, the females do most of the hunting.', 'Tra i leoni sono soprattutto le femmine a cacciare.'],
+      ['Many bats find their way in the dark with echoes.', 'Molti pipistrelli si orientano al buio con l\u2019eco.'],
+      ['Cows spend hours a day chewing food they have already swallowed.', 'Le mucche passano ore al giorno a rimasticare cibo già ingoiato.'],
+      ['Snakes smell with the help of their tongue.', 'I serpenti sentono gli odori anche con la lingua.'],
+      ['Dolphins are mammals and breathe air.', 'I delfini sono mammiferi e respirano aria.'],
+      ['Some birds return to the same nest every year.', 'Alcuni uccelli tornano ogni anno allo stesso nido.'],
+      ['Giraffes sleep very little compared with most mammals.', 'Le giraffe dormono pochissimo rispetto a quasi tutti i mammiferi.'],
+      ['Crabs shed their shell as they grow.', 'I granchi cambiano il guscio quando crescono.'],
+      ['Salmon return to the river where they were born to lay their eggs.', 'I salmoni tornano nel fiume dove sono nati per deporre le uova.'],
+      ['Male birds are often more colourful than females.', 'Negli uccelli i maschi sono spesso più colorati delle femmine.'],
+      ['Chameleons can move each eye separately.', 'I camaleonti muovono i due occhi in modo indipendente.'],
+      ['Hedgehogs roll into a ball when they feel threatened.', 'I ricci si chiudono a palla quando si sentono minacciati.'],
+    ],
+  },
+  space: {
+    flat: [
+      ['Space is very big.', 'Lo spazio è molto grande.'],
+      ['There are many stars in the sky.', 'In cielo ci sono molte stelle.'],
+      ['People have studied space for a long time.', 'Lo spazio si studia da molto tempo.'],
+      ['Planets are different from one another.', 'I pianeti sono diversi tra loro.'],
+      ['The night sky looks dark.', 'Il cielo di notte appare scuro.'],
+      ['Astronomers use telescopes.', 'Gli astronomi usano i telescopi.'],
+      ['Rockets are used to travel into space.', 'Per andare nello spazio si usano i razzi.'],
+      ['Some stars look brighter than others.', 'Alcune stelle sembrano più luminose di altre.'],
+      ['The Moon can be seen from Earth.', 'La Luna si vede dalla Terra.'],
+      ['Space is an interesting topic for many people.', 'Lo spazio è un argomento interessante per molte persone.'],
+      ['The Sun is important for life on Earth.', 'Il Sole è importante per la vita sulla Terra.'],
+      ['Scientists still have questions about space.', 'Gli scienziati hanno ancora domande sullo spazio.'],
+    ],
+  },
+};
+if (typeof module !== 'undefined') module.exports = { STIMULI };
+
+</script>
+<script>
+/* js/design.js */
+// The design, with no page code in it, so that it can be tested on its own.
+const DESIGN = {
+  patterns: ['predictable', 'unpredictable'], // between people
+  short: 2000, // both waits are tried by everybody
+  long: 20000,
+  points: { flat: 0, medium: 5, useful: 10, surprising: 10, both: 10 },
+  cost: 5,
+  learn: 6, // free of charge, everybody sees all of them
+  cap: 18, // voluntary requests in each of the two main blocks
+  lastCap: 12, // voluntary requests in the last block, every answer scores 0
+  pilot: 32, // answers rated by each person in the pilot
+};
+
+function shuffle(a, rnd) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+// Three coin tosses: the pattern, which wait comes first, which topic comes first.
+function assign(rnd, fixed) {
+  return {
+    pattern: DESIGN.patterns[Math.floor(rnd() * 2)],
+    longFirst: Math.floor(rnd() * 2),
+    topics: shuffle(['food', 'animals'], rnd),
+    ...fixed,
+  };
+}
+
+// The four parts of the study for one person.
+function plan(c) {
+  const [w1, w2] = c.longFirst ? [DESIGN.long, DESIGN.short] : [DESIGN.short, DESIGN.long];
+  return [
+    { block: 'learn', topic: 'memory', wait: null, cap: DESIGN.learn }, // three short and three long waits, mixed
+    { block: 'main1', topic: c.topics[0], wait: w1, cap: DESIGN.cap },
+    { block: 'main2', topic: c.topics[1], wait: w2, cap: DESIGN.cap },
+    { block: 'last', topic: 'space', wait: w2, cap: DESIGN.lastCap }, // keeps the wait of the part before it
+  ];
+}
+
+const item = (topic, kind, i, text) => ({ id: `${topic}-${kind}-${i + 1}`, topic, kind, text, points: DESIGN.points[kind] });
+
+// Order of the answers in one topic.
+// predictable: every answer is "medium" (5 points).
+// unpredictable: half flat (0), half good (10), the good ones split evenly over the three kinds.
+// Both patterns pay 5 points per answer on average. Space is flat (0) for everybody.
+function buildBlock(topic, pattern, stimuli, rnd) {
+  const kinds = topic === 'space' ? ['flat'] : pattern === 'predictable' ? ['medium'] : ['flat', 'useful', 'surprising', 'both'];
+  return shuffle(kinds.flatMap(k => stimuli[topic][k].map((t, i) => item(topic, k, i, t))), rnd);
+}
+
+function learnWaits(rnd) {
+  return shuffle(Array.from({ length: DESIGN.learn }, (_, i) => (i % 2 ? DESIGN.long : DESIGN.short)), rnd);
+}
+
+function pilotItems(stimuli, rnd) {
+  const all = Object.keys(stimuli).flatMap(t => Object.keys(stimuli[t]).flatMap(k => stimuli[t][k].map((x, i) => item(t, k, i, x))));
+  return shuffle(all, rnd).slice(0, DESIGN.pilot);
+}
+
+const COLUMNS = ['participant', 'preview', 'lang', 'pattern', 'long_first', 'block', 'topic', 'wait_ms', 'waited_ms',
+  'trial', 'item', 'kind', 'points', 'decision_ms', 'left_page', 'rated_useful', 'rated_surprising',
+  'presses_short', 'presses_long', 'presses_last', 'eager', 'bored', 'risk', 'ai_use'];
+const PILOT_COLUMNS = ['participant', 'lang', 'item', 'topic', 'kind', 'useful', 'surprising'];
+
+function toCSV(rows, columns) {
+  const cell = v => (v === null || v === undefined ? '' : String(v));
+  return [columns.join(','), ...rows.map(r => columns.map(c => cell(r[c])).join(','))].join('\n') + '\n';
+}
+
+if (typeof module !== 'undefined') module.exports = { DESIGN, shuffle, assign, plan, buildBlock, learnWaits, pilotItems, toCSV, COLUMNS, PILOT_COLUMNS };
+
+</script>
+<script>
+/* js/text.js */
+// Every sentence on the screens, in both languages.
+const TEXT = {
+  en: {
+    name: 'Ask again study',
+    topics: { memory: 'memory', food: 'food', animals: 'animals', space: 'space' },
+    Topics: { memory: 'Memory', food: 'Food', animals: 'Animals', space: 'Space' },
+    ask: t => `Tell me something about ${t}.`,
+    thinking: 'Thinking',
+    title: 'Ask an assistant, collect points, stop when you like',
+    intro: '<p>You will ask a <strong>simulated assistant</strong> for facts about four topics. Its answers were written in advance: no real AI is involved. Each answer has a score, and the score becomes your points.</p><p>It takes about 10 to 15 minutes, less if you stop early. Part of that time is waiting. Points have no cash value.</p>',
+    before: 'Before you start',
+    consent: '<p>Taking part is voluntary and you can close the page at any time. You are asked no name, email or age. Your answers stay on this device: the page sends nothing anywhere. What the study is about is explained at the end.</p>',
+    warning: 'Demonstration version. It has not been through an ethics committee, so its data must not be used for publication.',
+    start: 'I agree, start',
+    reviewers: 'For reviewers',
+    preview: 'Normally the version is assigned at random. Choosing one here marks the data as a preview, and may give away what the study is about.',
+    version: 'Version', random: 'Assign at random',
+    pilotLink: 'Rate the answers (pilot)', back: 'Go to the study',
+    part: (i, n) => `Part ${i} of ${n}`,
+    points: n => `${n} points`,
+    score: n => `Score ${n}: you earn ${n} points`,
+    learnTitle: 'Part 1: memory',
+    learn: n => `The assistant will give you ${n} answers. They are free. Some take longer than others. After each one, say how useful and how surprising it was for you.`,
+    askBtn: 'Ask', next: 'Next answer', go: 'Continue',
+    useful: 'How useful was it for you?', surprising: 'How surprising was it for you?',
+    no: 'Not at all', very: 'Very', extremely: 'Extremely',
+    waitTitle: 'About the waiting',
+    eager: 'When an answer was slow to come, how eager were you to see it?',
+    bored: 'How boring was the slow waiting?',
+    mainTitle: (i, t) => `Part ${i}: ${t}`,
+    main: (cap, cost, secs) => `<p>New topic. You get ${cap * cost} extra points. In this part <strong>each request costs ${cost} points</strong>, and every answer still earns its score. The assistant takes about ${secs} seconds to answer.</p><p>Ask as many times as you like, up to ${cap}, or stop whenever you want. You keep the points you have left.</p>`,
+    askCost: c => `Ask (costs ${c})`, again: c => `Ask again (costs ${c})`, stop: 'Stop here',
+    lastQ: 'Last questions', two: 'Two last questions',
+    risk: 'In general, how willing are you to take risks?',
+    ai: 'How often do you use AI chatbots?', choose: 'Choose one',
+    aiOptions: ['Never', 'Less than once a week', 'About once a week', 'Several times a week', 'Every day'],
+    finish: 'Finish',
+    about: 'What this was about',
+    asked: n => `You asked ${n} ${n === 1 ? 'time' : 'times'}`,
+    ticks: (t, s, n, cap) => `<strong>${t}, ${s} second wait: ${n} of ${cap}</strong>`,
+    ticksLast: (t, n, cap) => `<strong>${t}: ${n} of ${cap}</strong>, where every answer was worth 0 points`,
+    question: 'The question',
+    questionText: 'Does waiting for an AI answer make people want another one, above all when they can\u2019t tell whether it will be good? Uncertain rewards are what slot machines rely on.',
+    yours: 'Your version',
+    unpredictable: 'Your answers were unpredictable: half were dull and scored 0, half were useful, surprising or both and scored 10. Other people got predictable answers, always worth 5.',
+    predictable: 'Your answers were predictable: before the last part each one scored 5. Other people got unpredictable answers, half worth 0 and half worth 10.',
+    fair: 'In both cases the average answer paid 5 points, exactly what it cost. In the last part it always paid 0, and we did not tell you beforehand, to see how soon people stop.',
+    limits: 'What it cannot show',
+    limitsText: 'This task records choices. It does not measure dopamine, and it cannot tell whether anyone is addicted to anything. One person\u2019s result means very little by itself.',
+    data: 'Your data', nothing: 'Nothing was sent. Copy it if you want to keep it or pass it on.',
+    csv: 'Your answers as CSV', copy: 'Copy data', save: 'Download CSV', over: 'Start over',
+    copied: 'Copied.', blocked: 'Copying was blocked. The text is selected: copy it by hand.',
+    pilotTitle: 'How useful and how surprising?',
+    pilotIntro: n => `<p>You will read ${n} short sentences and rate each one. There are no right answers: what counts is what you think. It takes about 5 minutes.</p><p>You are asked no name, email or age, and the page sends nothing anywhere. You can stop at any time.</p>`,
+    pilotN: (i, n) => `Sentence ${i} of ${n}`,
+    thanks: 'Thank you', thanksText: 'These ratings are used to check the sentences before the real study.',
+  },
+  it: {
+    name: 'Studio Ask again',
+    topics: { memory: 'sulla memoria', food: 'sul cibo', animals: 'sugli animali', space: 'sullo spazio' },
+    Topics: { memory: 'Memoria', food: 'Cibo', animals: 'Animali', space: 'Spazio' },
+    ask: t => `Dimmi qualcosa ${t}.`,
+    thinking: 'Sto pensando',
+    title: 'Fai domande, raccogli punti, fermati quando vuoi',
+    intro: '<p>Chiederai curiosità su quattro argomenti a un <strong>assistente simulato</strong>. Le risposte sono state scritte prima: non c\u2019è nessuna vera IA. Ogni risposta ha un punteggio, che diventa i tuoi punti.</p><p>Dura circa 10-15 minuti, meno se ti fermi prima. Una parte del tempo è attesa. I punti non valgono denaro.</p>',
+    before: 'Prima di iniziare',
+    consent: '<p>Partecipare è volontario e puoi chiudere la pagina quando vuoi. Non ti chiediamo nome, email o età. Le risposte restano su questo dispositivo: la pagina non invia nulla. Alla fine ti spieghiamo di cosa tratta lo studio.</p>',
+    warning: 'Versione dimostrativa. Non è passata da un comitato etico, quindi i dati non si possono usare per una pubblicazione.',
+    start: 'Accetto, inizia',
+    reviewers: 'Per chi valuta il progetto',
+    preview: 'Di norma la versione è assegnata a caso. Se la scegli qui, i dati vengono segnati come anteprima e puoi capire in anticipo di cosa tratta lo studio.',
+    version: 'Versione', random: 'Assegna a caso',
+    pilotLink: 'Valuta le risposte (prova pilota)', back: 'Vai allo studio',
+    part: (i, n) => `Parte ${i} di ${n}`,
+    points: n => `${n} punti`,
+    score: n => `Punteggio ${n}: guadagni ${n} punti`,
+    learnTitle: 'Parte 1: memoria',
+    learn: n => `L\u2019assistente ti darà ${n} risposte, gratis. Alcune arrivano più lentamente di altre. Dopo ognuna, di\u2019 quanto è stata utile e quanto sorprendente per te.`,
+    askBtn: 'Chiedi', next: 'Prossima risposta', go: 'Continua',
+    useful: 'Quanto è stata utile per te?', surprising: 'Quanto è stata sorprendente per te?',
+    no: 'Per niente', very: 'Molto', extremely: 'Moltissimo',
+    waitTitle: 'Le attese',
+    eager: 'Quando una risposta tardava ad arrivare, quanto avevi voglia di vederla?',
+    bored: 'Quanto è stata noiosa l\u2019attesa lunga?',
+    mainTitle: (i, t) => `Parte ${i}: ${t.toLowerCase()}`,
+    main: (cap, cost, secs) => `<p>Nuovo argomento. Ricevi ${cap * cost} punti in più. In questa parte <strong>ogni richiesta costa ${cost} punti</strong> e ogni risposta ti dà ancora il suo punteggio. L\u2019assistente impiega circa ${secs} secondi a rispondere.</p><p>Chiedi quante volte vuoi, fino a ${cap}, oppure fermati quando ti pare. I punti che ti restano sono tuoi.</p>`,
+    askCost: c => `Chiedi (costa ${c})`, again: c => `Chiedi ancora (costa ${c})`, stop: 'Mi fermo qui',
+    lastQ: 'Ultime domande', two: 'Due ultime domande',
+    risk: 'In generale, quanto sei disposto o disposta a correre rischi?',
+    ai: 'Quanto spesso usi chatbot di IA?', choose: 'Scegli',
+    aiOptions: ['Mai', 'Meno di una volta a settimana', 'Circa una volta a settimana', 'Più volte a settimana', 'Ogni giorno'],
+    finish: 'Fine',
+    about: 'Di cosa trattava',
+    asked: n => `Hai chiesto ${n} ${n === 1 ? 'volta' : 'volte'}`,
+    ticks: (t, s, n, cap) => `<strong>${t}, attesa di ${s} secondi: ${n} su ${cap}</strong>`,
+    ticksLast: (t, n, cap) => `<strong>${t}: ${n} su ${cap}</strong>, dove ogni risposta valeva 0 punti`,
+    question: 'La domanda',
+    questionText: 'Aspettare la risposta di un\u2019IA fa venire voglia di chiederne un\u2019altra, soprattutto quando non sai se sarà buona? Le slot machine si basano proprio sui premi incerti.',
+    yours: 'La tua versione',
+    unpredictable: 'Le tue risposte erano imprevedibili: metà noiose, da 0 punti, e metà utili, sorprendenti o tutte e due, da 10. Altre persone hanno avuto risposte prevedibili, sempre da 5.',
+    predictable: 'Le tue risposte erano prevedibili: prima dell\u2019ultima parte valevano tutte 5 punti. Altre persone hanno avuto risposte imprevedibili, metà da 0 e metà da 10.',
+    fair: 'In entrambi i casi la risposta media dava 5 punti, proprio quanto costava. Nell\u2019ultima parte ne dava sempre 0 e non te l\u2019abbiamo detto prima, per vedere dopo quanto ci si ferma.',
+    limits: 'Cosa non può dimostrare',
+    limitsText: 'Questa prova registra delle scelte. Non misura la dopamina e non può dire se qualcuno è dipendente da qualcosa. Il risultato di una sola persona, da solo, dice pochissimo.',
+    data: 'I tuoi dati', nothing: 'Non è stato inviato nulla. Copiali se vuoi conservarli o passarli a qualcuno.',
+    csv: 'Le tue risposte in formato CSV', copy: 'Copia i dati', save: 'Scarica il CSV', over: 'Ricomincia',
+    copied: 'Copiati.', blocked: 'La copia è stata bloccata. Il testo è selezionato: copialo a mano.',
+    pilotTitle: 'Quanto è utile e quanto sorprende?',
+    pilotIntro: n => `<p>Leggerai ${n} frasi brevi e darai un voto a ognuna. Non ci sono risposte giuste: conta quello che pensi tu. Servono circa 5 minuti.</p><p>Non ti chiediamo nome, email o età, e la pagina non invia nulla. Puoi fermarti quando vuoi.</p>`,
+    pilotN: (i, n) => `Frase ${i} di ${n}`,
+    thanks: 'Grazie', thanksText: 'Questi voti servono a controllare le frasi prima dello studio vero.',
+  },
+};
+if (typeof module !== 'undefined') module.exports = { TEXT };
+
+</script>
+<script>
+/* js/app.js */
+{
+  const app = document.getElementById('app');
+  const where = document.getElementById('where');
+  const bank = document.getElementById('bank');
+  const S = { rows: [], points: 0, left: 0, lang: /^it/i.test(navigator.language) ? 'it' : 'en' };
+  let T = TEXT[S.lang];
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) S.left += 1; });
+
+  let shownAt = 0;
+  const show = html => { app.innerHTML = html; shownAt = performance.now(); window.scrollTo(0, 0); app.focus({ preventScroll: true }); };
+  const $ = sel => app.querySelector(sel);
+  // The second half of a double tap lands on the next screen, so the first 0.4 seconds of a screen are ignored.
+  const early = () => performance.now() - shownAt < 400;
+  const click = sel => new Promise(r => $(sel).addEventListener('click', () => { if (!early()) r(); }));
+  const setBank = on => { bank.textContent = on ? T.points(S.points) : ''; };
+  const words = it => it.text[S.lang === 'it' ? 1 : 0];
+  const ask = topic => `<p class="you">${T.ask(T.topics[topic])}</p>`;
+  const dots = () => `<div class="bubble" role="status"><div class="dots"><i></i><i></i><i></i><span>${T.thinking}</span></div></div>`;
+  const answer = it => `<div class="bubble" role="status"><p id="text"></p><p class="pts">${T.score(it.points)}</p></div>`;
+  const scale = (name, title, from, to, high) => `<fieldset><legend>${title}</legend><div class="scale">${
+    Array.from({ length: to - from + 1 }, (_, i) => `<label><input type="radio" name="${name}" value="${from + i}" id="${name}-${from + i}"><span>${from + i}</span></label>`).join('')
+  }</div><p class="ends"><span>${T.no}</span><span>${high}</span></p></fieldset>`;
+  const ratings = () => scale('useful', T.useful, 1, 5, T.very) + scale('surprising', T.surprising, 1, 5, T.very);
+  const button = (id, label, main) => `<button id="${id}"${main ? ' class="main"' : ''}>${label}</button>`;
+
+  // Enables the button once every question has an answer, then returns the values.
+  const form = names => new Promise(done => {
+    const b = $('#go');
+    const val = n => { const c = $(`input[name=${n}]:checked`) || $(`select[name=${n}]`); return c ? c.value : ''; };
+    const check = () => { b.disabled = names.some(n => val(n) === ''); };
+    app.oninput = check;
+    check();
+    b.addEventListener('click', () => { app.oninput = null; done(Object.fromEntries(names.map(n => [n, val(n)]))); }, { once: true });
+  });
+
+  // Shows "Thinking" for the planned time and returns the time that really passed.
+  const wait = async (topic, ms) => {
+    show(ask(topic) + dots());
+    const t = performance.now();
+    await new Promise(r => setTimeout(r, ms));
+    return Math.round(performance.now() - t);
+  };
+
+  const record = (part, trial, it, ms, waited, extra) => {
+    const row = { block: part.block, topic: part.topic, wait_ms: ms, waited_ms: waited, trial, item: it.id, kind: it.kind, points: it.points, decision_ms: null, left_page: S.left, ...extra };
+    S.left = 0;
+    S.rows.push(row);
+    return row;
+  };
+
+  async function learn(part) {
+    const items = buildBlock(part.topic, S.pattern, STIMULI, Math.random);
+    const waits = learnWaits(Math.random);
+    where.textContent = T.part(1, 4);
+    show(`<h1>${T.learnTitle}</h1><p>${T.learn(items.length)}</p><div class="row">${button('go', T.askBtn, 1)}</div>`);
+    await click('#go');
+    setBank(true);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const waited = await wait(part.topic, waits[i]);
+      S.points += it.points;
+      setBank(true);
+      show(`${ask(part.topic)}${answer(it)}${ratings()}<div class="row">${button('go', i + 1 < items.length ? T.next : T.go, 1)}</div>`);
+      $('#text').textContent = words(it);
+      const r = await form(['useful', 'surprising']);
+      record(part, i + 1, it, waits[i], waited, { rated_useful: r.useful, rated_surprising: r.surprising });
+    }
+    show(`<h1>${T.waitTitle}</h1>${scale('eager', T.eager, 1, 7, T.extremely)}${scale('bored', T.bored, 1, 7, T.extremely)}<div class="row">${button('go', T.go, 1)}</div>`);
+    return form(['eager', 'bored']);
+  }
+
+  // Voluntary part: returns how many times the person asked.
+  async function voluntary(part, i) {
+    const items = buildBlock(part.topic, S.pattern, STIMULI, Math.random);
+    const cost = DESIGN.cost;
+    where.textContent = T.part(i, 4);
+    S.points += part.cap * cost;
+    setBank(true);
+    show(`<h1>${T.mainTitle(i, T.Topics[part.topic])}</h1>${T.main(part.cap, cost, part.wait / 1000)}<div class="row">${button('ask', T.askCost(cost), 1)}${button('stop', T.stop)}</div>`);
+    let n = 0;
+    let shown = performance.now();
+    let last = null;
+    for (;;) {
+      const choice = await Promise.race([click('#ask').then(() => 'ask'), click('#stop').then(() => 'stop')]);
+      if (last) last.decision_ms = Math.round(performance.now() - shown);
+      if (choice === 'stop') return n;
+      const it = items[n];
+      S.points -= cost;
+      setBank(true);
+      const waited = await wait(part.topic, part.wait);
+      n += 1;
+      S.points += it.points;
+      setBank(true);
+      const more = n < part.cap;
+      show(`${ask(part.topic)}${answer(it)}<div class="row">${more ? button('ask', T.again(cost), 1) + button('stop', T.stop) : button('go', T.go, 1)}</div>`);
+      $('#text').textContent = words(it);
+      last = record(part, n, it, part.wait, waited, {});
+      shown = performance.now();
+      if (!more) { await click('#go'); return n; }
+    }
+  }
+
+  function survey() {
+    where.textContent = T.lastQ;
+    setBank(false);
+    show(`<h1>${T.two}</h1>${scale('risk', T.risk, 0, 10, T.very)}<fieldset><legend><label for="ai_use">${T.ai}</label></legend><select name="ai_use" id="ai_use"><option value="">${T.choose}</option>${T.aiOptions.map((o, i) => `<option value="${i}">${o}</option>`).join('')}</select></fieldset><div class="row">${button('go', T.finish, 1)}</div>`);
+    return form(['risk', 'ai_use']);
+  }
+
+  const dataBox = () => `<h2>${T.data}</h2><p class="note">${T.nothing}</p><label for="csv" class="note">${T.csv}</label><textarea id="csv" readonly></textarea><div class="row">${button('copy', T.copy, 1)}${window.self === window.top ? button('save', T.save) : ''}${button('over', T.over)}</div><p class="note" id="msg" role="status" style="margin-top:12px"></p>`;
+
+  function dataButtons(csv, name) {
+    $('#csv').value = csv;
+    $('#copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(csv); $('#msg').textContent = T.copied; } catch { $('#csv').select(); $('#msg').textContent = T.blocked; }
+    });
+    if ($('#save')) {
+      $('#save').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = name;
+        a.click();
+      });
+    }
+    $('#over').addEventListener('click', () => location.reload());
+  }
+
+  function debrief(csv, parts, asked) {
+    const row = (n, cap) => `<div class="ticks" aria-hidden="true">${Array.from({ length: cap }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+    where.textContent = T.about;
+    show(`<h1>${T.asked(asked.reduce((a, b) => a + b, 0))}</h1>${parts.slice(1).map((p, i) => `<p>${p.block === 'last' ? T.ticksLast(T.Topics[p.topic], asked[i], p.cap) : T.ticks(T.Topics[p.topic], p.wait / 1000, asked[i], p.cap)}</p>${row(asked[i], p.cap)}`).join('')}
+      <h2>${T.question}</h2><p>${T.questionText}</p>
+      <h2>${T.yours}</h2><p>${T[S.pattern]}</p><p>${T.fair}</p>
+      <h2>${T.limits}</h2><p>${T.limitsText}</p>${dataBox()}`);
+    dataButtons(csv, `ask-again_${S.id}.csv`);
+  }
+
+  const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+
+  async function study(choice) {
+    const fixed = choice ? { pattern: choice.split('-')[0], longFirst: Number(choice.split('-')[1]) } : {};
+    Object.assign(S, assign(Math.random, fixed), { id: newId() });
+    const parts = plan(S);
+    const feel = await learn(parts[0]);
+    const asked = [];
+    for (let i = 1; i < 4; i++) asked.push(await voluntary(parts[i], i + 1));
+    const end = await survey();
+    const person = {
+      participant: S.id, preview: choice ? 1 : 0, lang: S.lang, pattern: S.pattern, long_first: S.longFirst,
+      presses_short: asked[S.longFirst ? 1 : 0], presses_long: asked[S.longFirst ? 0 : 1], presses_last: asked[2], ...feel, ...end,
+    };
+    debrief(toCSV(S.rows.map(r => ({ ...r, ...person })), COLUMNS), parts, asked);
+  }
+
+  async function pilot() {
+    const items = pilotItems(STIMULI, Math.random);
+    const id = newId();
+    const rows = [];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      where.textContent = T.pilotN(i + 1, items.length);
+      show(`<div class="bubble"><p id="text"></p></div>${ratings()}<div class="row">${button('go', T.go, 1)}</div>`);
+      $('#text').textContent = words(it);
+      const r = await form(['useful', 'surprising']);
+      rows.push({ participant: id, lang: S.lang, item: it.id, topic: it.topic, kind: it.kind, ...r });
+    }
+    where.textContent = T.name;
+    show(`<h1>${T.thanks}</h1><p>${T.thanksText}</p>${dataBox()}`);
+    dataButtons(toCSV(rows, PILOT_COLUMNS), `ask-again-pilot_${id}.csv`);
+  }
+
+  function home() {
+    T = TEXT[S.lang];
+    document.documentElement.lang = S.lang;
+    where.textContent = T.name;
+    const isPilot = location.hash === '#pilot';
+    const langs = `<div class="langs">${[['en', 'English'], ['it', 'Italiano']].map(([k, l]) => `<button id="lang-${k}" lang="${k}" aria-pressed="${k === S.lang}">${l}</button>`).join('')}</div>`;
+    show(isPilot
+      ? `${langs}<h1>${T.pilotTitle}</h1>${T.pilotIntro(DESIGN.pilot)}<p class="note">${T.warning}</p><div class="row">${button('start', T.start, 1)}${button('back', T.back)}</div>`
+      : `${langs}<h1>${T.title}</h1><div class="bubble" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${T.thinking}</span></div></div><div style="margin-top:20px">${T.intro}</div><h2>${T.before}</h2>${T.consent}<p class="note">${T.warning}</p><div class="row">${button('start', T.start, 1)}</div>
+        <details><summary>${T.reviewers}</summary><p class="note" style="margin-top:10px">${T.preview}</p><label for="pick" class="note">${T.version}</label><select id="pick"><option value="">${T.random}</option><option value="predictable-0">A</option><option value="predictable-1">B</option><option value="unpredictable-0">C</option><option value="unpredictable-1">D</option></select><div class="row">${button('pilot', T.pilotLink)}</div></details>`);
+    for (const k of ['en', 'it']) $(`#lang-${k}`).addEventListener('click', () => { S.lang = k; home(); $(`#lang-${k}`).focus(); });
+    $('#start').addEventListener('click', () => { window.onhashchange = null; if (isPilot) pilot(); else study($('#pick').value); }, { once: true });
+    if ($('#pilot')) $('#pilot').addEventListener('click', () => { location.hash = 'pilot'; });
+    if ($('#back')) $('#back').addEventListener('click', () => { location.hash = ''; });
+  }
+  window.onhashchange = home;
+  home();
+}
+
+</script>
+</body>
+</html>
